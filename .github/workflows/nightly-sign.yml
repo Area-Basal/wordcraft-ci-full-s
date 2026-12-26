@@ -5,15 +5,6 @@ name: WordCraft release-ref nightly signer
 # A reusable callee does not change context; this must be a real top-level signer-branch dispatch.
 on:
   workflow_dispatch:
-    inputs:
-      producer_run_id:
-        description: Exact untrusted producer Actions run ID
-        required: true
-        type: string
-      producer_run_attempt:
-        description: Exact untrusted producer Actions run attempt
-        required: true
-        type: string
 
 permissions: {}
 

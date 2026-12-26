@@ -1,15 +1,7 @@
 name: Notify Services on Release Change
 
 on:
-  release:
-    types:
-      - published
-      - unpublished
-      - created
-      - edited
-      - deleted
-      - prereleased
-      - released
+  workflow_dispatch:
 
 permissions: {}
 

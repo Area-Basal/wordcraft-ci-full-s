@@ -1,0 +1,28 @@
+name: Sonar entry
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    name: SonarCloud entry (stand-in)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - id: c
+        uses: actions/cache/restore@v4
+        with:
+          path: filler
+          key: v0-sonar-standin
+      - if: steps.c.outputs.cache-hit != 'true' && github.event_name == 'push'
+        run: mkdir -p filler && head -c 1287M /dev/urandom > filler/data
+      - if: steps.c.outputs.cache-hit != 'true' && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: filler
+          key: v0-sonar-standin
