@@ -58,14 +58,6 @@ impl WindowView {
 }
 
 impl Session {
-    /// The saved pen gallery belongs to the session. Keep it in the active slot even
-    /// while a window is parked, so restoring a view cannot undo a settings merge (#11710).
-    /// The selected tool and its settings still travel with the view.
-    pub(super) fn swap_view_state(&mut self, other: &mut ViewState) {
-        std::mem::swap(&mut self.view, other);
-        std::mem::swap(&mut self.view.draw.pens, &mut other.draw.pens);
-    }
-
     /// Take the active document's view out of the session, for a window that stops being drawn.
     /// The session is left with a caret at the start of the document and the default view
     /// until [`Session::put_view`] puts a view back.
@@ -73,11 +65,9 @@ impl Session {
         use std::mem::{replace, take};
         let in_header_footer = self.in_header_footer();
         let start = self.doc.start_of(StoryRef::Body);
-        let mut view = ViewState::default();
-        self.swap_view_state(&mut view);
         WindowView {
             sel: replace(&mut self.sel, Selection::caret(start)),
-            view,
+            view: take(&mut self.view),
             pending: self.pending.take(),
             pending_at: self.pending_at.take(),
             goal_x: self.goal_x.take(),
@@ -141,7 +131,7 @@ impl Session {
     pub fn put_view(&mut self, v: WindowView) {
         let WindowView {
             sel,
-            mut view,
+            view,
             pending,
             pending_at,
             goal_x,
@@ -166,7 +156,7 @@ impl Session {
         } = v;
         let current = document_id == self.document_id && rev == self.rev;
         self.sel = sel;
-        self.swap_view_state(&mut view);
+        self.view = view;
         self.view.follow_prefs(&self.prefs);
         self.pending = pending;
         self.pending_at = pending_at;
